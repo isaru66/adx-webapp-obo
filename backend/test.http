@@ -1,0 +1,54 @@
+### Test Backend Health Endpoint
+
+GET http://localhost:5000/health
+
+###
+
+### Test Query Endpoint (requires valid token)
+### Replace <ACCESS_TOKEN> with actual token from Azure AD
+
+POST http://localhost:5000/api/query
+Authorization: Bearer <ACCESS_TOKEN>
+Content-Type: application/json
+
+{
+  "query": "YourTableName | take 10"
+}
+
+###
+
+### Example: Test with invalid token (should return 401)
+
+POST http://localhost:5000/api/query
+Authorization: Bearer invalid_token_here
+Content-Type: application/json
+
+{
+  "query": "YourTableName | take 10"
+}
+
+###
+
+### Example: Test with empty query (should return 400)
+
+POST http://localhost:5000/api/query
+Authorization: Bearer <ACCESS_TOKEN>
+Content-Type: application/json
+
+{
+  "query": ""
+}
+
+###
+
+### Example: Test with dangerous query (should return 400)
+
+POST http://localhost:5000/api/query
+Authorization: Bearer <ACCESS_TOKEN>
+Content-Type: application/json
+
+{
+  "query": ".drop table MyTable"
+}
+
+###

@@ -1,0 +1,25 @@
+{
+  "name": "webapp-obo",
+  "version": "1.0.0",
+  "description": "React app with Entra ID authentication and OBO flow to Azure Data Explorer",
+  "scripts": {
+    "install:all": "npm install && cd backend && npm install && cd ../frontend && npm install",
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm start",
+    "dev": "npm run dev:backend & npm run dev:frontend",
+    "test": "cd backend && npm test && cd ../frontend && npm test"
+  },
+  "keywords": [
+    "react",
+    "entra-id",
+    "azure",
+    "obo",
+    "adx",
+    "azure-data-explorer"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "passport": "^0.7.0"
+  }
+}
