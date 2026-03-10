@@ -27,7 +27,21 @@ function formatXLabel(value) {
   const dateMatch = value.match(/^(\d{4}-\d{2}-\d{2})/);
   if (dateMatch) return dateMatch[1];
   // Truncate long labels
-  return value.length > 20 ? value.slice(0, 18) + '…' : value;
+  return value.length > 25 ? value.slice(0, 23) + '…' : value;
+}
+
+// Detect if any X-axis label is long enough to need rotation
+function needsRotation(data, xKey) {
+  if (!data || !xKey) return false;
+  return data.some((d) => typeof d[xKey] === 'string' && d[xKey].length > 12);
+}
+
+// XAxis props for rotated labels (used when labels are long)
+function xAxisProps(data, xKey) {
+  const rotate = needsRotation(data, xKey);
+  return rotate
+    ? { angle: -35, textAnchor: 'end', height: 80, interval: 0, fontSize: 11 }
+    : { fontSize: 12 };
 }
 
 /**
@@ -59,35 +73,45 @@ function ChartRenderer({ spec }) {
         .map((k) => ({ key: k, label: k }));
 
   const renderChart = () => {
+    const xProps = xAxisProps(data, xKey);
+
     switch (type) {
       case 'bar':
         return (
-          <BarChart data={data}>
+          <BarChart data={data} margin={{ bottom: xProps.height ? 10 : 5 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
-            <XAxis dataKey={xKey} tickFormatter={formatXLabel} tick={{ fontSize: 12 }} />
+            <XAxis dataKey={xKey} tickFormatter={formatXLabel}
+              tick={{ fontSize: xProps.fontSize }}
+              angle={xProps.angle} textAnchor={xProps.textAnchor}
+              height={xProps.height} interval={xProps.interval ?? 'preserveStartEnd'} />
             <YAxis tickFormatter={formatValue} tick={{ fontSize: 12 }} />
             <Tooltip formatter={formatValue} />
-            <Legend />
+            <Legend wrapperStyle={{ paddingTop: 16 }} />
             {seriesList.map((s, i) => (
               <Bar key={s.key} dataKey={s.key} name={s.label || s.key}
-                fill={s.color || DEFAULT_COLORS[i % DEFAULT_COLORS.length]} />
+                fill={s.color || DEFAULT_COLORS[i % DEFAULT_COLORS.length]}
+                isAnimationActive={false} />
             ))}
           </BarChart>
         );
 
       case 'area':
         return (
-          <AreaChart data={data}>
+          <AreaChart data={data} margin={{ bottom: xProps.height ? 10 : 5 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
-            <XAxis dataKey={xKey} tickFormatter={formatXLabel} tick={{ fontSize: 12 }} />
+            <XAxis dataKey={xKey} tickFormatter={formatXLabel}
+              tick={{ fontSize: xProps.fontSize }}
+              angle={xProps.angle} textAnchor={xProps.textAnchor}
+              height={xProps.height} interval={xProps.interval ?? 'preserveStartEnd'} />
             <YAxis tickFormatter={formatValue} tick={{ fontSize: 12 }} />
             <Tooltip formatter={formatValue} />
-            <Legend />
+            <Legend wrapperStyle={{ paddingTop: 16 }} />
             {seriesList.map((s, i) => (
               <Area key={s.key} type="monotone" dataKey={s.key} name={s.label || s.key}
                 stroke={s.color || DEFAULT_COLORS[i % DEFAULT_COLORS.length]}
                 fill={s.color || DEFAULT_COLORS[i % DEFAULT_COLORS.length]}
-                fillOpacity={0.15} />
+                fillOpacity={0.15}
+                isAnimationActive={false} />
             ))}
           </AreaChart>
         );
@@ -97,9 +121,10 @@ function ChartRenderer({ spec }) {
         return (
           <PieChart>
             <Tooltip formatter={formatValue} />
-            <Legend />
+            <Legend wrapperStyle={{ paddingTop: 16 }} />
             <Pie data={data} dataKey={pieKey} nameKey={xKey}
-              cx="50%" cy="50%" outerRadius="75%" label>
+              cx="50%" cy="50%" outerRadius="75%" label
+              isAnimationActive={false}>
               {data.map((_, i) => (
                 <Cell key={i} fill={DEFAULT_COLORS[i % DEFAULT_COLORS.length]} />
               ))}
@@ -111,17 +136,21 @@ function ChartRenderer({ spec }) {
       case 'line':
       default:
         return (
-          <LineChart data={data}>
+          <LineChart data={data} margin={{ bottom: xProps.height ? 10 : 5 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
-            <XAxis dataKey={xKey} tickFormatter={formatXLabel} tick={{ fontSize: 12 }} />
+            <XAxis dataKey={xKey} tickFormatter={formatXLabel}
+              tick={{ fontSize: xProps.fontSize }}
+              angle={xProps.angle} textAnchor={xProps.textAnchor}
+              height={xProps.height} interval={xProps.interval ?? 'preserveStartEnd'} />
             <YAxis tickFormatter={formatValue} tick={{ fontSize: 12 }} />
             <Tooltip formatter={formatValue} />
-            <Legend />
+            <Legend wrapperStyle={{ paddingTop: 16 }} />
             {seriesList.map((s, i) => (
               <Line key={s.key} type="monotone" dataKey={s.key} name={s.label || s.key}
                 stroke={s.color || DEFAULT_COLORS[i % DEFAULT_COLORS.length]}
                 strokeWidth={2} dot={{ r: 3 }}
-                strokeDasharray={s.dashed ? '5 5' : undefined} />
+                strokeDasharray={s.dashed ? '5 5' : undefined}
+                isAnimationActive={false} />
             ))}
           </LineChart>
         );
@@ -131,7 +160,7 @@ function ChartRenderer({ spec }) {
   return (
     <div className="chart-container">
       {title && <div className="chart-title">{title}</div>}
-      <ResponsiveContainer width="100%" height={320}>
+      <ResponsiveContainer width="100%" height={380}>
         {renderChart()}
       </ResponsiveContainer>
     </div>
