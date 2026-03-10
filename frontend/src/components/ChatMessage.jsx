@@ -143,7 +143,7 @@ function ChatMessage({ role, content, isStreaming }) {
 
   return (
     <div className={`chat-message ${isUser ? 'chat-message--user' : 'chat-message--assistant'}`}>
-      <div className="chat-message__avatar">{isUser ? '👤' : '🤖'}</div>
+      <div className="chat-message__avatar">{isUser ? '👤' : <img src="/github-copilot.svg" alt="AI" className="chat-message__avatar-icon" />}</div>
       <div className="chat-message__bubble">
         {isUser ? (
           <p>{content}</p>

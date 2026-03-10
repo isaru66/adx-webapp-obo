@@ -124,7 +124,11 @@ function ChatPage() {
       <div className="chat-page__messages">
         {messages.length === 0 && (
           <div className="chat-page__empty">
-            <span>💬</span>
+            <img
+              src="/Azure-Data-Explorer.svg"
+              alt="Azure Data Explorer"
+              className="chat-page__icon"
+            />
             <p>Start a conversation! Try:</p>
             <div className="chat-page__suggestions">
               {[

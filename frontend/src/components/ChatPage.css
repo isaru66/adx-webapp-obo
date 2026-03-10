@@ -60,6 +60,12 @@
   margin-bottom: 12px;
 }
 
+.chat-page__icon {
+  width: 64px;
+  height: 64px;
+  margin-bottom: 12px;
+}
+
 .chat-page__empty p {
   font-size: 1rem;
   margin-bottom: 8px;
