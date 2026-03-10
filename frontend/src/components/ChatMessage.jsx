@@ -3,15 +3,28 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
+import ChartRenderer from './ChartRenderer';
 import './ChatMessage.css';
 
 // KQL/Kusto has no Prism grammar — SQL is the closest match
 const LANGUAGE_MAP = { kql: 'sql', kusto: 'sql' };
 const LANGUAGE_LABELS = { kql: 'KQL', kusto: 'KQL', sql: 'SQL' };
+const CHART_LANGUAGES = new Set(['chart', 'chart-data', 'chart-json']);
 
 function CodeBlock({ language, children }) {
   const [copied, setCopied] = useState(false);
   const code = String(children).replace(/\n$/, '');
+
+  // Render as an interactive chart if the AI tagged it as chart data
+  if (CHART_LANGUAGES.has(language)) {
+    try {
+      const spec = JSON.parse(code);
+      return <ChartRenderer spec={spec} />;
+    } catch {
+      // Fall through to normal code block if JSON is invalid
+    }
+  }
+
   const prismLang = LANGUAGE_MAP[language] || language || 'text';
   const label = LANGUAGE_LABELS[language] || language?.toUpperCase() || 'CODE';
 

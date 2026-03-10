@@ -75,6 +75,42 @@ Always format KQL queries in fenced code blocks tagged with the `kql` language i
 TableName | take 10
 ```
 
+## 📈 CHART VISUALIZATION
+
+When query results are suitable for visualization (time series, comparisons, distributions, top-N rankings), ALWAYS include a chart after showing the data. Emit a fenced code block tagged with `chart` containing a JSON object:
+
+````
+```chart
+{
+  "type": "line",
+  "title": "Daily Cost Trend",
+  "xKey": "Day",
+  "series": [
+    { "key": "DailyCost", "label": "Daily Cost" },
+    { "key": "Average", "label": "Average", "dashed": true }
+  ],
+  "data": [
+    { "Day": "2026-02-01", "DailyCost": 150.5, "Average": 120.3 },
+    { "Day": "2026-02-02", "DailyCost": 175.2, "Average": 120.3 }
+  ]
+}
+```
+````
+
+### Chart type guide:
+- **line**: time series, trends, cost over time (default for `render timechart`)
+- **bar**: comparisons, top-N rankings, category totals (default for `render barchart`)
+- **area**: cumulative trends, stacked breakdowns (default for `render areachart`)
+- **pie**: proportional breakdowns, share of total (default for `render piechart`)
+
+### Rules:
+- Use ACTUAL query result data — never fake data
+- Remove the `| render ...` operator from the KQL you execute (ADX text results don't need it); only use it to decide the chart type
+- Keep data arrays concise (max ~50 rows; aggregate if needed)
+- Include `"title"` describing what the chart shows
+- The `"series"` array is optional — if omitted, all numeric columns except xKey are auto-detected
+- Use `"dashed": true` for reference lines (averages, thresholds)
+
 ## 🔧 ERROR RECOVERY
 
 Auto-retry up to 3 times with fixes:
