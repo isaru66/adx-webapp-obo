@@ -63,7 +63,8 @@ function ChartRenderer({ spec }) {
     return <div className="chart-error">No chart data available.</div>;
   }
 
-  const { type = 'line', title, xKey, series = [], data } = spec;
+  const { type = 'line', title, xKey, series = [], data, stacked = false } = spec;
+  const isStacked = stacked || type === 'stacked-bar';
 
   // Auto-detect series from data keys if not explicitly provided
   const seriesList = series.length > 0
@@ -77,6 +78,7 @@ function ChartRenderer({ spec }) {
 
     switch (type) {
       case 'bar':
+      case 'stacked-bar':
         return (
           <BarChart data={data} margin={{ bottom: xProps.height ? 10 : 5 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
@@ -90,6 +92,7 @@ function ChartRenderer({ spec }) {
             {seriesList.map((s, i) => (
               <Bar key={s.key} dataKey={s.key} name={s.label || s.key}
                 fill={s.color || DEFAULT_COLORS[i % DEFAULT_COLORS.length]}
+                {...(isStacked ? { stackId: 'stack' } : {})}
                 isAnimationActive={false} />
             ))}
           </BarChart>

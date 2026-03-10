@@ -100,6 +100,7 @@ When query results are suitable for visualization (time series, comparisons, dis
 ### Chart type guide:
 - **line**: time series, trends, cost over time (default for `render timechart`)
 - **bar**: comparisons, top-N rankings, category totals (default for `render barchart`)
+- **stacked-bar**: stacked bar chart for part-to-whole comparisons across categories (alternatively, use type `"bar"` with `"stacked": true`)
 - **area**: cumulative trends, stacked breakdowns (default for `render areachart`)
 - **pie**: proportional breakdowns, share of total (default for `render piechart`)
 
