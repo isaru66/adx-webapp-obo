@@ -5,6 +5,7 @@ const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const queryController = require('./controllers/queryController');
+const chatController = require('./controllers/chatController');
 const { validateToken } = require('./middleware/authMiddleware');
 
 const app = express();
@@ -47,6 +48,7 @@ app.get('/health', (req, res) => {
 
 // API routes
 app.post('/api/query', queryLimiter, validateToken, queryController.executeQuery);
+app.post('/api/chat', validateToken, chatController.chat);
 
 // Error handling middleware
 app.use((err, req, res, next) => {

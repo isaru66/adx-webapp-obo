@@ -36,15 +36,16 @@ async function executeQueryHandler(req, res, next) {
 
     if (error.message.includes('OBO flow error')) {
       statusCode = 401;
-      errorMessage = 'Authentication failed with Azure Data Explorer';
+      errorMessage = error.message;
     } else if (error.message.includes('Query execution failed')) {
       statusCode = 400;
+      errorMessage = error.message;
+    } else {
       errorMessage = error.message;
     }
 
     res.status(statusCode).json({
       error: errorMessage,
-      details: process.env.NODE_ENV === 'development' ? error.message : undefined,
       timestamp: new Date().toISOString()
     });
   }

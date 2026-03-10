@@ -4,41 +4,52 @@ import {
   AuthenticatedTemplate,
   UnauthenticatedTemplate,
 } from "@azure/msal-react";
-import LoginButton from "./components/LoginButton";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import QueryInterface from "./components/QueryInterface";
+import ChatPage from "./components/ChatPage";
+import NavBar from "./components/NavBar";
 import "./App.css";
 
 function App({ msalInstance }) {
   return (
     <MsalProvider instance={msalInstance}>
-      <div className="App">
-        <header className="app-header">
-          <h1>Azure Data Explorer Query Tool</h1>
-          <LoginButton />
-        </header>
-
-        <main className="app-main">
-          <UnauthenticatedTemplate>
-            <div className="welcome-message">
-              <h2>Welcome</h2>
-              <p>
-                Please sign in with your Entra ID account to query Azure Data
-                Explorer.
-              </p>
-            </div>
-          </UnauthenticatedTemplate>
+      <BrowserRouter>
+        <div className="App">
+          <NavBar />
 
           <AuthenticatedTemplate>
-            <QueryInterface />
+            <Routes>
+              <Route
+                path="/"
+                element={
+                  <main className="app-main">
+                    <QueryInterface />
+                  </main>
+                }
+              />
+              <Route path="/chat" element={<ChatPage />} />
+            </Routes>
           </AuthenticatedTemplate>
-        </main>
 
-        <footer className="app-footer">
-          <p>Powered by Microsoft Entra ID and Azure Data Explorer</p>
-        </footer>
-      </div>
+          <UnauthenticatedTemplate>
+            <main className="app-main">
+              <div className="welcome-message">
+                <h2>Welcome</h2>
+                <p>
+                  Please sign in with your Entra ID account to query Azure Data
+                  Explorer.
+                </p>
+              </div>
+            </main>
+            <footer className="app-footer">
+              <p>Powered by Microsoft Entra ID and Azure Data Explorer</p>
+            </footer>
+          </UnauthenticatedTemplate>
+        </div>
+      </BrowserRouter>
     </MsalProvider>
   );
 }
 
 export default App;
+

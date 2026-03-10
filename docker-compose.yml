@@ -1,0 +1,43 @@
+services:
+  adx-mcp-server:
+    build: ./backend-adx-mcp-server
+    ports:
+      - "8080:8080"
+    env_file:
+      - ./backend-adx-mcp-server/.env
+    environment:
+      - ADX_MCP_SERVER_TRANSPORT=http
+      - ADX_MCP_BIND_HOST=0.0.0.0
+      - ADX_MCP_BIND_PORT=8080
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  backend:
+    build: ./backend
+    ports:
+      - "5000:5000"
+    env_file:
+      - ./backend/.env
+    environment:
+      - NODE_ENV=production
+      - FRONTEND_URL=http://localhost:3000
+      - ADX_MCP_SERVER_URL=http://adx-mcp-server:8080/mcp
+    depends_on:
+      - frontend
+      - adx-mcp-server
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        REACT_APP_CLIENT_ID: ${REACT_APP_CLIENT_ID}
+        REACT_APP_TENANT_ID: ${REACT_APP_TENANT_ID}
+        REACT_APP_BACKEND_CLIENT_ID: ${REACT_APP_BACKEND_CLIENT_ID}
+        REACT_APP_API_URL: ${REACT_APP_API_URL}
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./frontend/.env

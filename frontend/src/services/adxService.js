@@ -37,19 +37,11 @@ export async function executeQuery(query, msalInstance) {
     console.error('Query execution failed:', error);
 
     if (axios.isAxiosError(error)) {
-      // Handle HTTP errors
-      const statusCode = error.response?.status;
-      const errorMessage = error.response?.data?.error || error.message;
-
-      if (statusCode === 401) {
-        throw new Error('Authentication failed. Please sign in again.');
-      } else if (statusCode === 400) {
-        throw new Error(`Invalid query: ${errorMessage}`);
-      } else if (statusCode === 429) {
-        throw new Error('Too many requests. Please try again later.');
-      } else {
-        throw new Error(`Query failed: ${errorMessage}`);
-      }
+      // Handle HTTP errors - pass through the full error from backend
+      const backendError = error.response?.data?.error || error.message;
+      const backendDetails = error.response?.data?.details;
+      const fullMessage = backendDetails ? `${backendError}\n${backendDetails}` : backendError;
+      throw new Error(fullMessage);
     }
 
     throw error;

@@ -8,17 +8,24 @@
     "dev": "nodemon server.js",
     "test": "jest --coverage"
   },
-  "keywords": ["express", "azure", "obo", "adx"],
+  "keywords": [
+    "express",
+    "azure",
+    "obo",
+    "adx"
+  ],
   "author": "",
   "license": "MIT",
   "dependencies": {
     "@azure/identity": "^4.0.0",
+    "@modelcontextprotocol/sdk": "^1.27.1",
     "azure-kusto-data": "^5.0.0",
     "cors": "^2.8.5",
     "dotenv": "^16.3.1",
     "express": "^4.18.2",
     "express-rate-limit": "^7.1.5",
     "helmet": "^7.1.0",
+    "openai": "^6.27.0",
     "passport-azure-ad": "^4.3.5"
   },
   "devDependencies": {
